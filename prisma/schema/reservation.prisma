@@ -1,0 +1,31 @@
+// ─── Reservation & Table Models ───────────────────────────────────────────────
+
+model RestaurantTable {
+  id          String      @id @default(uuid()) @db.Uuid
+  tableNumber Int         @unique @map("table_number")
+  capacity    Int
+  floor       Int?
+  status      TableStatus @default(AVAILABLE)
+
+  reservations Reservation[]
+  orders       Order[]
+
+  @@map("restaurant_tables")
+}
+
+model Reservation {
+  id              String            @id @default(uuid()) @db.Uuid
+  customerId      String            @map("customer_id") @db.Uuid
+  tableId         String            @map("table_id") @db.Uuid
+  reservationDate DateTime          @map("reservation_date") @db.Date
+  reservationTime DateTime          @map("reservation_time") @db.Time()
+  guestCount      Int               @map("guest_count")
+  specialRequest  String?           @map("special_request")
+  status          ReservationStatus @default(PENDING)
+  createdAt       DateTime          @default(now()) @map("created_at")
+
+  customer        User              @relation(fields: [customerId], references: [id])
+  table           RestaurantTable   @relation(fields: [tableId], references: [id])
+
+  @@map("reservations")
+}

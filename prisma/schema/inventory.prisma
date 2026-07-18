@@ -1,0 +1,65 @@
+// ─── Inventory Models ─────────────────────────────────────────────────────────
+
+model Ingredient {
+  id                String             @id @default(uuid()) @db.Uuid
+  name              String             @db.VarChar(100)
+  unit              String             @db.VarChar(20)
+  minimumStock      Decimal?           @map("minimum_stock")
+
+  recipeIngredients RecipeIngredient[]
+  inventory         Inventory[]
+  stockMovements    StockMovement[]
+
+  @@map("ingredients")
+}
+
+model RecipeIngredient {
+  id           String     @id @default(uuid()) @db.Uuid
+  menuItemId   String     @map("menu_item_id") @db.Uuid
+  ingredientId String     @map("ingredient_id") @db.Uuid
+  quantity     Decimal?
+
+  menuItem     MenuItem   @relation(fields: [menuItemId], references: [id])
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id])
+
+  @@map("recipe_ingredients")
+}
+
+model Supplier {
+  id        String      @id @default(uuid()) @db.Uuid
+  name      String      @db.VarChar(150)
+  phone     String?     @db.VarChar(30)
+  email     String?     @db.VarChar(150)
+  address   String?
+
+  inventory Inventory[]
+
+  @@map("suppliers")
+}
+
+model Inventory {
+  id           String     @id @default(uuid()) @db.Uuid
+  ingredientId String     @map("ingredient_id") @db.Uuid
+  supplierId   String?    @map("supplier_id") @db.Uuid
+  quantity     Decimal?
+  unitCost     Decimal?   @map("unit_cost") @db.Decimal(10, 2)
+  lastUpdated  DateTime   @default(now()) @map("last_updated")
+
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id])
+  supplier     Supplier?  @relation(fields: [supplierId], references: [id])
+
+  @@map("inventory")
+}
+
+model StockMovement {
+  id           String           @id @default(uuid()) @db.Uuid
+  ingredientId String           @map("ingredient_id") @db.Uuid
+  type         StockTransaction
+  quantity     Decimal?
+  remarks      String?
+  createdAt    DateTime         @default(now()) @map("created_at")
+
+  ingredient   Ingredient       @relation(fields: [ingredientId], references: [id])
+
+  @@map("stock_movements")
+}

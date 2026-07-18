@@ -1,0 +1,78 @@
+// ─── Menu Models ──────────────────────────────────────────────────────────────
+
+model Category {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @db.VarChar(100)
+  slug        String   @unique @db.VarChar(100)
+  image       String?
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  menuItems MenuItem[]
+
+  @@map("categories")
+}
+
+model MenuItem {
+  id              String   @id @default(uuid()) @db.Uuid
+  categoryId      String   @map("category_id") @db.Uuid
+  name            String   @db.VarChar(200)
+  slug            String   @db.VarChar(200)
+  description     String?
+  price           Decimal  @db.Decimal(10, 2)
+  discountPrice   Decimal? @map("discount_price") @db.Decimal(10, 2)
+  preparationTime Int?     @map("preparation_time")
+  calories        Int?
+  isAvailable     Boolean  @default(true) @map("is_available")
+  featured        Boolean  @default(false)
+  image           String?
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  category          Category           @relation(fields: [categoryId], references: [id])
+  images            MenuImage[]
+  orderItems        OrderItem[]
+  recipeIngredients RecipeIngredient[]
+  reviews           Review[]
+  favorites         Favorite[]
+  cartItems         CartItem[]
+
+  @@map("menu_items")
+}
+
+model MenuImage {
+  id         String @id @default(uuid()) @db.Uuid
+  menuItemId String @map("menu_item_id") @db.Uuid
+  imageUrl   String @map("image_url")
+
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id])
+
+  @@map("menu_images")
+}
+
+model Review {
+  id         String   @id @default(uuid()) @db.Uuid
+  customerId String   @map("customer_id") @db.Uuid
+  menuItemId String   @map("menu_item_id") @db.Uuid
+  rating     Int
+  review     String?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  customer User     @relation(fields: [customerId], references: [id])
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id])
+
+  @@map("reviews")
+}
+
+model Favorite {
+  id         String @id @default(uuid()) @db.Uuid
+  customerId String @map("customer_id") @db.Uuid
+  menuItemId String @map("menu_item_id") @db.Uuid
+
+  customer User     @relation(fields: [customerId], references: [id])
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id])
+
+  @@unique([customerId, menuItemId])
+  @@map("favorites")
+}

@@ -1,0 +1,107 @@
+// ─── Order Models ─────────────────────────────────────────────────────────────
+
+model Cart {
+  id         String     @id @default(uuid()) @db.Uuid
+  customerId String     @map("customer_id") @db.Uuid
+  createdAt  DateTime   @default(now()) @map("created_at")
+
+  customer   User       @relation(fields: [customerId], references: [id])
+  items      CartItem[]
+
+  @@map("carts")
+}
+
+model CartItem {
+  id          String   @id @default(uuid()) @db.Uuid
+  cartId      String   @map("cart_id") @db.Uuid
+  menuItemId  String   @map("menu_item_id") @db.Uuid
+  quantity    Int
+  specialNote String?  @map("special_note")
+
+  cart        Cart     @relation(fields: [cartId], references: [id])
+  menuItem    MenuItem @relation(fields: [menuItemId], references: [id])
+
+  @@map("cart_items")
+}
+
+model Coupon {
+  id              String    @id @default(uuid()) @db.Uuid
+  code            String    @unique @db.VarChar(30)
+  discountType    String    @map("discount_type") @db.VarChar(20)
+  discountValue   Decimal?  @map("discount_value")
+  minimumOrder    Decimal?  @map("minimum_order")
+  maximumDiscount Decimal?  @map("maximum_discount")
+  expiresAt       DateTime? @map("expires_at")
+  active          Boolean   @default(true)
+
+  orders          Order[]
+
+  @@map("coupons")
+}
+
+model Order {
+  id             String        @id @default(uuid()) @db.Uuid
+  customerId     String        @map("customer_id") @db.Uuid
+  tableId        String?       @map("table_id") @db.Uuid
+  couponId       String?       @map("coupon_id") @db.Uuid
+  orderNumber    String        @unique @map("order_number") @db.VarChar(30)
+  subtotal       Decimal?      @db.Decimal(10, 2)
+  discount       Decimal?      @db.Decimal(10, 2)
+  tax            Decimal?      @db.Decimal(10, 2)
+  deliveryCharge Decimal?      @map("delivery_charge") @db.Decimal(10, 2)
+  grandTotal     Decimal?      @map("grand_total") @db.Decimal(10, 2)
+  status         OrderStatus   @default(PENDING)
+  paymentStatus  PaymentStatus @default(PENDING) @map("payment_status")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  customer       User               @relation(fields: [customerId], references: [id])
+  table          RestaurantTable?   @relation(fields: [tableId], references: [id])
+  coupon         Coupon?            @relation(fields: [couponId], references: [id])
+  items          OrderItem[]
+  statusHistory  OrderStatusHistory[]
+  kitchenTickets KitchenTicket[]
+  payments       Payment[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id         String   @id @default(uuid()) @db.Uuid
+  orderId    String   @map("order_id") @db.Uuid
+  menuItemId String   @map("menu_item_id") @db.Uuid
+  quantity   Int
+  price      Decimal  @db.Decimal(10, 2)
+  note       String?
+
+  order      Order    @relation(fields: [orderId], references: [id])
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
+
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id        String      @id @default(uuid()) @db.Uuid
+  orderId   String      @map("order_id") @db.Uuid
+  status    OrderStatus
+  changedBy String?     @map("changed_by") @db.Uuid
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  order     Order       @relation(fields: [orderId], references: [id])
+  user      User?       @relation("ChangedBy", fields: [changedBy], references: [id])
+
+  @@map("order_status_history")
+}
+
+model KitchenTicket {
+  id          String    @id @default(uuid()) @db.Uuid
+  orderId     String    @map("order_id") @db.Uuid
+  chefId      String?   @map("chef_id") @db.Uuid
+  startedAt   DateTime? @map("started_at")
+  completedAt DateTime? @map("completed_at")
+
+  order       Order     @relation(fields: [orderId], references: [id])
+  chef        User?     @relation(fields: [chefId], references: [id])
+
+  @@map("kitchen_tickets")
+}
