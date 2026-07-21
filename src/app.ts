@@ -3,6 +3,9 @@ import express, { Request, Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import notFound from './middleware/notFound';
+import errorHandler from './middleware/errorHandler';
+import userRoutes from './module/user/user.routes';
 
 dotenv.config();
 
@@ -29,10 +32,10 @@ app.get('/', (req: Request, res: Response) => {
 });
 
 // ── API Routes ────────────────────────────────────────────────────────────────
-// app.use('/api/v1', routes);
+app.use('/api/v1/user', userRoutes);
 
 // ── Error Handling ────────────────────────────────────────────────────────────
-// app.use(notFound);
-// app.use(errorHandler);
+app.use(notFound);
+app.use(errorHandler);
 
 export default app;
